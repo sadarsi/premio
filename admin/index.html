@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0E1114">
+  <title>Панель управления — Премио</title>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="assets/admin.css">
+  <script src="assets/admin.js" defer></script>
+</head>
+<body class="adm">
+  <a class="skip-link" href="#adm-main">К содержимому</a>
+
+  <div class="adm-boot" id="boot-view" role="status" aria-live="polite">
+    <span class="adm-spinner" aria-hidden="true"></span>
+    <span>Проверяем доступ…</span>
+  </div>
+
+  <main class="adm-login" id="login-view" hidden>
+    <section class="adm-login__card" aria-labelledby="login-title">
+      <div class="adm-brand">
+        <span class="adm-brand__mark" aria-hidden="true">П</span>
+        <span class="adm-brand__text"><strong>ПРЕМИО</strong><small>панель управления</small></span>
+      </div>
+      <p class="adm-eyebrow">Каталог услуг и товаров</p>
+      <h1 id="login-title">Вход для администратора</h1>
+      <p class="adm-lead">Здесь редактируются цены, описания и состав каталога. Изменения сразу появляются на сайте.</p>
+      <form class="form" id="login-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="login-password">Пароль <span class="req" aria-hidden="true">*</span></label>
+          <div class="adm-password">
+            <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-error">
+            <button class="adm-reveal" type="button" data-toggle-password="login-password" aria-label="Показать пароль" aria-pressed="false">Показать</button>
+          </div>
+        </div>
+        <p class="adm-error" id="login-error" role="alert" hidden></p>
+        <button class="btn btn--primary btn--block btn--lg" type="submit" id="login-submit">Войти</button>
+      </form>
+      <p class="adm-note" id="login-note">Ссылки на панель нет на сайте. Если забыли пароль — выполните на сервере <code>npm run admin:setup</code>.</p>
+    </section>
+  </main>
+
+  <div class="adm-app" id="app-view" hidden>
+    <header class="adm-top">
+      <div class="adm-top__inner">
+        <div class="adm-brand">
+          <span class="adm-brand__mark" aria-hidden="true">П</span>
+          <span class="adm-brand__text"><strong>ПРЕМИО</strong><small>панель управления</small></span>
+        </div>
+        <nav class="adm-top__actions" aria-label="Действия">
+          <a class="btn btn--quiet btn--sm" href="/" target="_blank" rel="noopener">Открыть сайт</a>
+          <button class="btn btn--quiet btn--sm" type="button" id="password-open">Сменить пароль</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="logout-btn">Выйти</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="adm-main" id="adm-main" tabindex="-1">
+      <div class="adm-head">
+        <div class="adm-head__text">
+          <p class="adm-eyebrow">Каталог</p>
+          <h1>Услуги и товары</h1>
+          <p class="adm-lead">Правьте цены, названия, описания, категории и фото. После сохранения каталог обновляется на всех страницах сайта, а заказы считаются по новым ценам.</p>
+          <p class="adm-saved" id="saved-at"></p>
+        </div>
+        <dl class="adm-stats" aria-label="Сводка по каталогу">
+          <div class="adm-stat"><dt class="adm-stat__label">Всего</dt><dd class="adm-stat__num" id="stat-total">0</dd></div>
+          <div class="adm-stat"><dt class="adm-stat__label">Работы</dt><dd class="adm-stat__num" id="stat-work">0</dd></div>
+          <div class="adm-stat"><dt class="adm-stat__label">Товары</dt><dd class="adm-stat__num" id="stat-part">0</dd></div>
+          <div class="adm-stat"><dt class="adm-stat__label">На главной</dt><dd class="adm-stat__num" id="stat-popular">0</dd></div>
+        </dl>
+      </div>
+
+      <div class="adm-toolbar">
+        <div class="field adm-toolbar__search">
+          <label class="field__label" for="filter-query">Поиск</label>
+          <input class="input" id="filter-query" type="search" placeholder="Название, код или описание" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="field__label" for="filter-category">Категория</label>
+          <select class="select" id="filter-category">
+            <option value="all">Все категории</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="filter-type">Тип</label>
+          <select class="select" id="filter-type">
+            <option value="all">Все типы</option>
+            <option value="work">Работы и услуги</option>
+            <option value="part">Товары</option>
+          </select>
+        </div>
+        <button class="btn btn--primary adm-toolbar__add" type="button" id="add-btn">
+          <span aria-hidden="true">+</span> Добавить позицию
+        </button>
+      </div>
+
+      <p class="adm-count" id="visible-count" role="status" aria-live="polite"></p>
+
+      <ul class="adm-list" id="catalog-list" aria-label="Позиции каталога"></ul>
+
+      <div class="adm-empty" id="empty-state" hidden>
+        <p class="adm-empty__title" id="empty-title">Ничего не найдено</p>
+        <p class="adm-empty__text" id="empty-text">Попробуйте изменить запрос или сбросить фильтры.</p>
+        <button class="btn btn--ghost btn--sm" type="button" id="reset-filters">Сбросить фильтры</button>
+      </div>
+
+      <p class="adm-footnote">Цены на сайте показываются как «от …» для работ и как точная цена для товаров. Если цена изменилась — просто впишите новую и нажмите «Сохранить изменения».</p>
+    </main>
+
+    <div class="adm-savebar" id="savebar" hidden>
+      <div class="adm-savebar__inner">
+        <p class="adm-savebar__text" id="dirty-text" role="status" aria-live="polite">Есть несохранённые изменения</p>
+        <div class="adm-savebar__actions">
+          <button class="btn btn--ghost btn--sm" type="button" id="discard-btn">Отменить правки</button>
+          <button class="btn btn--primary" type="button" id="save-btn">Сохранить изменения</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="adm-dialog" id="item-dialog" aria-labelledby="item-dialog-title">
+    <form class="adm-dialog__form" id="item-form" novalidate>
+      <header class="adm-dialog__head">
+        <div>
+          <p class="adm-eyebrow" id="item-dialog-kind">Позиция каталога</p>
+          <h2 id="item-dialog-title">Редактирование</h2>
+        </div>
+        <button class="adm-icon-btn" type="button" data-close-dialog="item-dialog" aria-label="Закрыть окно">
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+
+      <div class="adm-dialog__body">
+        <p class="adm-error" id="item-error" role="alert" hidden></p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label" for="item-name">Название <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="item-name" name="name" type="text" maxlength="140" autocomplete="off" required>
+            <p class="adm-field-error" data-error-for="name" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="item-sku">Код в прайсе <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="item-sku" name="sku" type="text" maxlength="40" autocomplete="off" placeholder="Например, ТО-16" required>
+            <p class="adm-field-error" data-error-for="sku" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="item-id">ID позиции <span class="req" aria-hidden="true">*</span></label>
+            <input class="input adm-mono" id="item-id" name="id" type="text" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Например, d16" required>
+            <p class="field__hint" id="item-id-hint">Латинские буквы, цифры, дефис. На ID ссылаются корзины покупателей.</p>
+            <p class="adm-field-error" data-error-for="id" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="item-category">Категория <span class="req" aria-hidden="true">*</span></label>
+            <select class="select" id="item-category" name="category" required></select>
+            <p class="adm-field-error" data-error-for="category" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="item-type">Тип позиции <span class="req" aria-hidden="true">*</span></label>
+            <select class="select" id="item-type" name="type" required>
+              <option value="work">Работа или услуга</option>
+              <option value="part">Товар</option>
+            </select>
+            <p class="adm-field-error" data-error-for="type" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="item-price">Цена, ₽ <span class="req" aria-hidden="true">*</span></label>
+            <input class="input adm-mono" id="item-price" name="price" type="text" inputmode="numeric" autocomplete="off" placeholder="1500" required>
+            <p class="field__hint">Целое число рублей, без пробелов и знаков.</p>
+            <p class="adm-field-error" data-error-for="price" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="item-unit">Единица <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="item-unit" name="unit" type="text" maxlength="40" autocomplete="off" placeholder="за работу, за шт., за комплект" required>
+            <p class="adm-field-error" data-error-for="unit" hidden></p>
+          </div>
+
+          <div class="field field--full">
+            <label class="field__label" for="item-desc">Описание <span class="req" aria-hidden="true">*</span></label>
+            <textarea class="textarea" id="item-desc" name="desc" rows="4" maxlength="600" required></textarea>
+            <p class="field__hint">Что входит в работу или что это за товар. До 600 символов.</p>
+            <p class="adm-field-error" data-error-for="desc" hidden></p>
+          </div>
+
+          <div class="field field--full">
+            <label class="checkbox adm-popular">
+              <input type="checkbox" id="item-popular" name="popular">
+              <span><strong>Показывать на главной</strong><br>Работы и товары с галочкой показываются на главной странице. Товару для этого нужно фото; в блок товаров попадают первые четыре.</span>
+            </label>
+          </div>
+
+          <div class="field field--full">
+            <span class="field__label" id="item-image-label">Фото товара <span class="opt">необязательно</span></span>
+            <div class="adm-image">
+              <div class="adm-image__preview" id="item-image-frame">
+                <img id="item-image-preview" alt="" width="160" height="120" hidden>
+                <span class="adm-image__empty" id="item-image-empty">Нет фото</span>
+              </div>
+              <div class="adm-image__controls">
+                <input class="input" id="item-image" name="image" type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="assets/img/product-oil.jpg" aria-describedby="item-image-hint item-image-error">
+                <div class="adm-image__row">
+                  <label class="btn btn--quiet btn--sm adm-upload-btn" for="item-image-file">Загрузить фото</label>
+                  <input class="visually-hidden" id="item-image-file" type="file" accept="image/jpeg,image/png,image/webp">
+                  <button class="btn btn--quiet btn--sm" type="button" id="item-image-clear">Убрать фото</button>
+                </div>
+                <p class="field__hint" id="item-image-hint">JPG, PNG или WebP до 4 МБ — файл сохранится в assets/img/uploads. Можно также указать путь к готовому фото из assets/img.</p>
+              </div>
+            </div>
+            <p class="adm-field-error" data-error-for="image" id="item-image-error" hidden></p>
+          </div>
+
+          <div class="field field--full">
+            <label class="field__label" for="item-image-alt">Альтернативный текст фото <span class="opt">если есть фото</span></label>
+            <input class="input" id="item-image-alt" name="imageAlt" type="text" maxlength="200" autocomplete="off" placeholder="Что изображено на фото — для незрячих посетителей">
+            <p class="adm-field-error" data-error-for="imageAlt" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="adm-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close-dialog="item-dialog">Отмена</button>
+        <button class="btn btn--primary" type="submit" id="item-submit">Применить</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="adm-dialog adm-dialog--sm" id="password-dialog" aria-labelledby="password-title">
+    <form class="adm-dialog__form" id="password-form" novalidate>
+      <header class="adm-dialog__head">
+        <div>
+          <p class="adm-eyebrow">Безопасность</p>
+          <h2 id="password-title">Смена пароля</h2>
+        </div>
+        <button class="adm-icon-btn" type="button" data-close-dialog="password-dialog" aria-label="Закрыть окно">
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <div class="adm-dialog__body">
+        <p class="adm-error" id="password-error" role="alert" hidden></p>
+        <div class="form">
+          <div class="field">
+            <label class="field__label" for="password-current">Текущий пароль <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="password-current" name="current" type="password" autocomplete="current-password" required>
+            <p class="adm-field-error" data-password-error="current" hidden></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="password-new">Новый пароль <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="password-new" name="next" type="password" autocomplete="new-password" required minlength="10">
+            <p class="field__hint">Не короче 10 символов. Лучше — длинная фраза из нескольких слов.</p>
+            <p class="adm-field-error" data-password-error="next" hidden></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="password-repeat">Повторите новый пароль <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="password-repeat" name="repeat" type="password" autocomplete="new-password" required>
+            <p class="adm-field-error" data-password-error="repeat" hidden></p>
+          </div>
+          <p class="adm-note">После смены пароля все сеансы, включая этот, завершатся — нужно будет войти заново.</p>
+        </div>
+      </div>
+      <footer class="adm-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close-dialog="password-dialog">Отмена</button>
+        <button class="btn btn--primary" type="submit" id="password-submit">Сменить пароль</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="adm-dialog adm-dialog--sm" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <div class="adm-dialog__form">
+      <header class="adm-dialog__head">
+        <div>
+          <p class="adm-eyebrow" id="confirm-eyebrow">Подтверждение</p>
+          <h2 id="confirm-title">Удалить позицию?</h2>
+        </div>
+        <button class="adm-icon-btn" type="button" data-close-dialog="confirm-dialog" aria-label="Закрыть окно">
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <div class="adm-dialog__body">
+        <p class="adm-confirm__text" id="confirm-text"></p>
+      </div>
+      <footer class="adm-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close-dialog="confirm-dialog" id="confirm-cancel">Отмена</button>
+        <button class="btn btn--danger" type="button" id="confirm-ok">Удалить</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="adm-toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
