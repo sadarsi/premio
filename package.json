@@ -9,7 +9,7 @@
     "admin:setup": "node scripts/setup-admin.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": "26.x"
   },
   "dependencies": {
     "nodemailer": "^10.6.7"
