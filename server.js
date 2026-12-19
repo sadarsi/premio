@@ -33,6 +33,9 @@ const ADMIN_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow, noarchive' };
 
 function loadEnv(file) {
   if (!fs.existsSync(file)) return;
+  // Переменные, заданные в самом окружении, не перетираем.
+  // Если ключ в .env повторяется, действует последнее значение (как в dotenv).
+  const locked = new Set(Object.keys(process.env));
   const text = fs.readFileSync(file, 'utf8');
   text.split(/\r?\n/).forEach((rawLine) => {
     const line = rawLine.trim();
@@ -44,7 +47,7 @@ function loadEnv(file) {
     if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
       value = value.slice(1, -1);
     }
-    if (key && !(key in process.env)) process.env[key] = value;
+    if (key && !locked.has(key)) process.env[key] = value;
   });
 }
 loadEnv(path.join(ROOT, '.env'));
